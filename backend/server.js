@@ -73,9 +73,7 @@ app.get("/api/v1/stripeApiKey", (req, res) => {
 if (process.env.NODE_ENV === "production") {
   const frontendBuildPath = path.join(__dirname, "../frontend/build");
   app.use(express.static(frontendBuildPath));
-
-  // Catch-all for React routing
-  app.get("*", (req, res) => {
+  app.get(/^\/(?!api).*/, (req, res) => {
     res.sendFile(path.join(frontendBuildPath, "index.html"));
   });
 }
