@@ -15,7 +15,9 @@ process.on("uncaughtException", (err) => {
 });
 
 // Load environment variables
-require("dotenv").config({ path: path.join(__dirname, "config", "config.env") });
+require("dotenv").config({
+  path: path.join(__dirname, "config", "config.env"),
+});
 
 // Debug env variables
 console.log("Loaded Stripe key:", process.env.STRIPE_SECRET_KEY);
@@ -60,7 +62,9 @@ app.get("/api/v1/stripeApiKey", (req, res) => {
 // Serve frontend in production
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(path.join(__dirname, "../frontend/build")));
-  app.get("*", (req, res) => {
+
+  //Safe route for React build
+  app.get(/^\/(?!api).*/, (req, res) => {
     res.sendFile(path.resolve(__dirname, "../frontend/build/index.html"));
   });
 }
