@@ -54,7 +54,9 @@ app.use(cookieParser());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(fileUpload());
 
-// Import routes
+// -----------------------
+// API Routes
+// -----------------------
 app.use("/api/v1/products", require("./routes/productRoute"));
 app.use("/api/v1/users", require("./routes/userRoutes"));
 app.use("/api/v1/orders", require("./routes/orderRoute"));
@@ -65,14 +67,15 @@ app.get("/api/v1/stripeApiKey", (req, res) => {
   res.status(200).json({ stripeApiKey: process.env.STRIPE_PUBLISHABLE_KEY });
 });
 
+// -----------------------
 // Serve frontend in production
+// -----------------------
 if (process.env.NODE_ENV === "production") {
-  // Serve static files from the React frontend
   const frontendBuildPath = path.join(__dirname, "../frontend/build");
   app.use(express.static(frontendBuildPath));
 
-  // Catch-all handler for any request that doesn't match API routes
-  app.get("*", (req, res) => {
+  // Only handle frontend routing for requests that **do not start with /api**
+  app.get(/^\/(?!api).*/, (req, res) => {
     res.sendFile(path.join(frontendBuildPath, "index.html"));
   });
 }
