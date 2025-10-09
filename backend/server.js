@@ -74,8 +74,8 @@ if (process.env.NODE_ENV === "production") {
   const frontendBuildPath = path.join(__dirname, "../frontend/build");
   app.use(express.static(frontendBuildPath));
 
-  // Only handle frontend routing for requests that **do not start with /api**
-  app.get(/^\/(?!api).*/, (req, res) => {
+  // Catch-all for React routing
+  app.get("*", (req, res) => {
     res.sendFile(path.join(frontendBuildPath, "index.html"));
   });
 }

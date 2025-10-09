@@ -13,7 +13,7 @@ const {
 const { isAuthenticatedUser, authorizeRoles } = require("../middleware/auth");
 
 // Public Routes
-router.get("/products", getAllProducts);
+router.get("/", getAllProducts);
 router.get("/product/:id", getProductDetails);
 
 // Admin Routes
