@@ -21,8 +21,8 @@ exports.processPayment = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-//  Send publishable key to frontend
-exports.sendstripeApiKey = catchAsyncErrors(async (req, res, next) => {
+// Send publishable key to frontend
+exports.sendStripeApiKey = catchAsyncErrors(async (req, res, next) => {
   res.status(200).json({
     stripeApiKey: process.env.STRIPE_PUBLISHABLE_KEY,
   });
