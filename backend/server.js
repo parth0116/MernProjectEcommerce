@@ -15,9 +15,7 @@ process.on("uncaughtException", (err) => {
 });
 
 // Load environment variables
-require("dotenv").config({
-  path: path.join(__dirname, "config", "config.env"),
-});
+require("dotenv").config({ path: path.join(__dirname, "config", "config.env") });
 
 // Debug env variables
 console.log("Loaded Stripe key:", process.env.STRIPE_SECRET_KEY);
@@ -33,17 +31,11 @@ if (!process.env.DB_URI || !process.env.STRIPE_SECRET_KEY) {
 connectDatabase();
 
 // Configure Cloudinary
-if (
-  process.env.CLOUDINARY_NAME &&
-  process.env.CLOUDINARY_API_KEY &&
-  process.env.CLOUDINARY_API_SECRET
-) {
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-  });
-}
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 const app = express();
 
@@ -54,27 +46,22 @@ app.use(cookieParser());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(fileUpload());
 
-// -----------------------
-// API Routes
-// -----------------------
-app.use("/api/v1/products", require("./routes/productRoute"));
-app.use("/api/v1/users", require("./routes/userRoutes"));
-app.use("/api/v1/orders", require("./routes/orderRoute"));
-app.use("/api/v1/payment", require("./routes/paymentRoute"));
+// Import routes
+app.use("/api/v1", require("./routes/productRoute"));
+app.use("/api/v1", require("./routes/userRoutes"));
+app.use("/api/v1", require("./routes/orderRoute"));
+app.use("/api/v1", require("./routes/paymentRoute"));
 
 // Stripe API key route
 app.get("/api/v1/stripeApiKey", (req, res) => {
   res.status(200).json({ stripeApiKey: process.env.STRIPE_PUBLISHABLE_KEY });
 });
 
-// -----------------------
 // Serve frontend in production
-// -----------------------
 if (process.env.NODE_ENV === "production") {
-  const frontendBuildPath = path.join(__dirname, "../frontend/build");
-  app.use(express.static(frontendBuildPath));
-  app.get(/^\/(?!api).*/, (req, res) => {
-    res.sendFile(path.join(frontendBuildPath, "index.html"));
+  app.use(express.static(path.join(__dirname, "../frontend/build")));
+  app.get("*", (req, res) => {
+    res.sendFile(path.resolve(__dirname, "../frontend/build/index.html"));
   });
 }
 
